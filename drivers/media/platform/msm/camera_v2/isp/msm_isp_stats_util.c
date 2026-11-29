@@ -373,8 +373,36 @@ int msm_isp_stats_create_stream(struct vfe_device *vfe_dev,
 	}
 
 	if (stream_info->state != STATS_AVAILABLE) {
-		pr_err("%s: Stats already requested\n", __func__);
-		return rc;
+		if (stream_info->session_id != stream_req_cmd->session_id ||
+				stream_req_cmd->stream_handle == 0) {
+			/*
+			 * The previous camera session went away without
+			 * releasing this stats stream.  Keeping it would make
+			 * every later session lose AEC/AWB stats and show a
+			 * dark green viewfinder, so reclaim it for the new
+			 * session.  A fresh request always carries
+			 * stream_handle == 0; a genuine second VFE request
+			 * carries the handle assigned by the first one.
+			 */
+			pr_err("%s: reclaiming stale stats stream %d (state %d, session %d -> %d, num_isp %d, old handle %x, req handle %x)\n",
+				__func__, stats_idx, stream_info->state,
+				stream_info->session_id,
+				stream_req_cmd->session_id,
+				stream_info->num_isp,
+				stream_info->stream_handle[0],
+				stream_req_cmd->stream_handle);
+			for (i = 0; i < MAX_VFE; i++) {
+				stream_info->vfe_dev[i] = NULL;
+				stream_info->stream_handle[i] = 0;
+				stream_info->buffer_offset[i] = 0;
+			}
+			stream_info->num_isp = 0;
+			stream_info->vfe_mask = 0;
+			stream_info->state = STATS_AVAILABLE;
+		} else {
+			pr_err("%s: Stats already requested\n", __func__);
+			return rc;
+		}
 	}
 
 	if (stream_req_cmd->framedrop_pattern >= MAX_SKIP) {
