@@ -22,6 +22,7 @@
 	i2c@75ba000 {
 		synaptics_clearpad@2c {
 			wakeup_gesture_use_workaround_for_felica = <1>;
+			wakeup_gesture_supported = <1>;
 			/* chip settings */
 			S332U {
 				calibrate_on_fwflash = <0>;
