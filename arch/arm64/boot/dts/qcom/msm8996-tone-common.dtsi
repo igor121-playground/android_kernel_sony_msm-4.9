@@ -43,28 +43,15 @@
 	firmware: firmware {
 		android {
 			compatible = "android,firmware";
-			fstab {
-				compatible = "android,fstab";
-				vendor {
-					status = "disabled";
-				};
-				system {
-					compatible = "android,system";
-					dev = "/dev/block/platform/soc/7464900.sdhci/by-name/system";
-					type = "ext4";
-					mnt_flags = "ro,barrier=1";
-					fsmgr_flags = "wait,verify";
-					status = "ok";
-				};
-				odm {
-					compatible = "android,odm";
-					dev = "/dev/block/platform/soc/7464900.sdhci/by-name/oem";
-					type = "ext4";
-					mnt_flags = "ro,barrier=1";
-					fsmgr_flags = "wait";
-					status = "ok";
-				};
-			};
+			/*
+			 * No "android,fstab" node on purpose.
+			 *
+			 * With two-stage init, first-stage init reads the fstab from
+			 * /fstab.qcom in the boot ramdisk.  A DT fstab node would take
+			 * precedence over it (and the stock one mounts /dev/.../system
+			 * with "verify" and oem as /odm, neither of which is true for
+			 * this LineageOS port, where oem is /vendor).
+			 */
 		};
 	};
 };
